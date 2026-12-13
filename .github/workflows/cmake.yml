@@ -32,6 +32,9 @@ jobs:
     - name: Checkout submodules
       run: git submodule update --init --recursive
     
+    - name: Install SDL2 dependencies
+      run: '& "$env:VCPKG_INSTALLATION_ROOT\vcpkg.exe" install sdl2:x64-windows sdl2-image:x64-windows'
+
 # Retrieve the Boost cache
     - name: Cache boost
       uses: actions/cache@v6
@@ -44,6 +47,7 @@ jobs:
 
     # Actual install step (only runs if the cache is empty)
     - name: Install boost
+      id: install-boost
       if: steps.cache-boost.outputs.cache-hit != 'true'
       uses: MarkusJx/install-boost@v2.6.0
       with:
@@ -55,11 +59,14 @@ jobs:
         platform_version: 2022
         # Set the toolset
         toolset: msvc
+        arch: x64
 
     - name: Configure CMake
       # Configure CMake in a 'build' subdirectory. `CMAKE_BUILD_TYPE` is only required if you are using a single-configuration generator such as make.
       # See https://cmake.org/cmake/help/latest/variable/CMAKE_BUILD_TYPE.html?highlight=cmake_build_type
-      run: cmake -B ${{github.workspace}}/build -DCMAKE_BUILD_TYPE=${{env.BUILD_TYPE}} -DCMAKE_POLICY_VERSION_MINIMUM=3.5
+      run: |
+        $env:SDL2DIR = "$env:VCPKG_INSTALLATION_ROOT\installed\x64-windows"
+        cmake -B ${{github.workspace}}/build -DCMAKE_BUILD_TYPE=${{env.BUILD_TYPE}} "-DCMAKE_POLICY_VERSION_MINIMUM=3.5"
       env:
         BOOST_ROOT: ${{ steps.install-boost.outputs.BOOST_ROOT }}
 
