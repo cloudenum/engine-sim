@@ -35,6 +35,9 @@ jobs:
     - name: Install SDL2 dependencies
       run: '& "$env:VCPKG_INSTALLATION_ROOT\vcpkg.exe" install sdl2:x64-windows sdl2-image:x64-windows'
 
+    - name: Install Flex and Bison
+      run: choco install winflexbison3 --yes --no-progress
+
 # Retrieve the Boost cache
     - name: Cache boost
       uses: actions/cache@v6
