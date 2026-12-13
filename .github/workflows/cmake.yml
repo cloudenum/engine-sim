@@ -71,7 +71,7 @@ jobs:
         $env:SDL2DIR = "$env:VCPKG_INSTALLATION_ROOT\installed\x64-windows"
         cmake -B ${{github.workspace}}/build -DCMAKE_BUILD_TYPE=${{env.BUILD_TYPE}} "-DCMAKE_POLICY_VERSION_MINIMUM=3.5"
       env:
-        BOOST_ROOT: ${{env.BOOST_PATH}}
+        BOOST_ROOT: ${{env.BOOST_PATH}}boost/boost
 
 
     - name: Build
