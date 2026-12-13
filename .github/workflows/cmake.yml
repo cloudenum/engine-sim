@@ -59,7 +59,7 @@ jobs:
         platform_version: 2022
         # Set the toolset
         toolset: msvc
-        arch: x64
+        arch: x86
 
     - name: Configure CMake
       # Configure CMake in a 'build' subdirectory. `CMAKE_BUILD_TYPE` is only required if you are using a single-configuration generator such as make.
