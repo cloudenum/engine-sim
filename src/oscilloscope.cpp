@@ -183,6 +183,11 @@ void Oscilloscope::addDataPoint(double x, double y) {
     }
 }
 
+Oscilloscope::DataPoint Oscilloscope::getDataPointAt(int index) const {
+    const int first = (m_writeIndex - m_pointCount + m_bufferSize) % m_bufferSize;
+    return m_points[(first + index) % m_bufferSize];
+}
+
 void Oscilloscope::setBufferSize(int n) {
     m_points = new DataPoint[n];
     m_renderBuffer = new Point[n];

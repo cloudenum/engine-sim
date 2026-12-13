@@ -366,6 +366,10 @@ void EngineSimApplication::run() {
             if (m_screen > 2) m_screen = 0;
         }
 
+        if (m_engine.ProcessKeyDown(ysKey::Code::P)) {
+            m_oscCluster->saveDynoChart("dyno-chart.csv");
+        }
+
         if (m_engine.ProcessKeyDown(ysKey::Code::F)) {
             if (m_engine.GetGameWindow()->GetWindowStyle() != ysWindow::WindowStyle::Fullscreen) {
                 m_engine.GetGameWindow()->SetWindowStyle(ysWindow::WindowStyle::Fullscreen);

@@ -2,6 +2,9 @@
 
 #include "../include/engine_sim_application.h"
 
+#include <fstream>
+#include <iomanip>
+#include <limits>
 #include <sstream>
 
 OscilloscopeCluster::OscilloscopeCluster() {
@@ -363,6 +366,37 @@ void OscilloscopeCluster::sample() {
 
 void OscilloscopeCluster::setSimulator(Simulator *simulator) {
     m_simulator = simulator;
+}
+
+bool OscilloscopeCluster::saveDynoChart(const std::string &filename) const {
+    const int pointCount = m_torqueScope->getDataPointCount();
+    if (pointCount == 0 || pointCount != m_powerScope->getDataPointCount()) {
+        m_app->getInfoCluster()->setLogMessage("No dyno chart data available to save");
+        return false;
+    }
+
+    std::ofstream file(filename);
+    if (!file) {
+        m_app->getInfoCluster()->setLogMessage("Unable to save dyno chart to " + filename);
+        return false;
+    }
+
+    file << "RPM,Torque (" << m_torqueUnits << "),Power (" << m_powerUnits << ")\n";
+    file << std::setprecision(std::numeric_limits<double>::max_digits10);
+    for (int i = 0; i < pointCount; ++i) {
+        const Oscilloscope::DataPoint torque = m_torqueScope->getDataPointAt(i);
+        const Oscilloscope::DataPoint power = m_powerScope->getDataPointAt(i);
+        file << torque.x << ',' << torque.y << ',' << power.y << '\n';
+    }
+
+    file.close();
+    if (!file) {
+        m_app->getInfoCluster()->setLogMessage("Unable to save dyno chart to " + filename);
+        return false;
+    }
+
+    m_app->getInfoCluster()->setLogMessage("Saved dyno chart to " + filename);
+    return true;
 }
 
 void OscilloscopeCluster::renderScope(

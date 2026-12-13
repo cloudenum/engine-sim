@@ -26,6 +26,7 @@ The UI is extremely minimalistic and there are only a few controls used to inter
 | S | Hold for starter |
 | D | Enable dyno |
 | H | Enable RPM hold (see below for instructions) |
+| P | Save the dyno chart to `dyno-chart.csv` |
 | G + Scroll | Change hold speed |
 | F | Enter fullscreen mode |
 | I | Display dyno stats in the information panel |
