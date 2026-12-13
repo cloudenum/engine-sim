@@ -27,14 +27,14 @@ jobs:
       BOOST_PATH: ${{github.workspace}}/boost/
       
     steps:
-    - uses: actions/checkout@v3
+    - uses: actions/checkout@v7
   
     - name: Checkout submodules
       run: git submodule update --init --recursive
     
-# Retrieve the cache, uses cache@v2
+# Retrieve the Boost cache
     - name: Cache boost
-      uses: actions/cache@v2
+      uses: actions/cache@v6
       id: cache-boost
       with:
         # Set the path to cache
@@ -45,7 +45,7 @@ jobs:
     # Actual install step (only runs if the cache is empty)
     - name: Install boost
       if: steps.cache-boost.outputs.cache-hit != 'true'
-      uses: MarkusJx/install-boost@v2.3.0
+      uses: MarkusJx/install-boost@v2.6.0
       with:
         # Set the boost version (required)
         boost_version: ${{env.BOOST_VERSION}}
