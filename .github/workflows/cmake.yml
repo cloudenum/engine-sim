@@ -77,3 +77,30 @@ jobs:
     - name: Build
       # Build your program with the given configuration
       run: cmake --build ${{github.workspace}}/build --config ${{env.BUILD_TYPE}}
+
+    - name: Package release files
+      shell: pwsh
+      run: |
+        $package = Join-Path $env:GITHUB_WORKSPACE "package"
+        $bin = Join-Path $package "bin"
+        $assets = Join-Path $package "assets"
+        $delta = Join-Path $package "delta"
+        New-Item -ItemType Directory -Force -Path $bin, $assets, $delta | Out-Null
+
+        $executable = Join-Path $env:GITHUB_WORKSPACE "build\Release\engine-sim-app.exe"
+        if (-not (Test-Path $executable)) {
+          throw "Build output not found: $executable"
+        }
+        Copy-Item $executable $bin
+        Copy-Item (Join-Path $env:GITHUB_WORKSPACE "assets\*") $assets -Recurse
+        Copy-Item (Join-Path $env:GITHUB_WORKSPACE "dependencies\submodules\delta-studio\engines\basic\*") $delta -Recurse
+        Copy-Item "$env:VCPKG_INSTALLATION_ROOT\installed\x64-windows\bin\*.dll" $bin
+        Set-Content -Path (Join-Path $bin "delta.conf") -Value @("../delta", "../assets")
+
+        Compress-Archive -Path (Join-Path $package "*") -DestinationPath (Join-Path $env:GITHUB_WORKSPACE "engine-sim-build.zip") -Force
+
+    - name: Upload release files
+      uses: actions/upload-artifact@v4
+      with:
+        name: engine-sim-build-${{ github.sha }}
+        path: engine-sim-build.zip

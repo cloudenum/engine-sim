@@ -16,6 +16,8 @@ This is a code repository and might not look like other software that you're use
 
 Check out [our Frequently Asked Questions](https://github.com/ange-yaghi/engine-sim/wiki/Frequently-Asked-Questions) if you need more details.
 
+Builds from this repository are available as `engine-sim-build-<commit>` artifacts on successful runs in the GitHub Actions tab.
+
 ## How do I use it?
 
 The UI is extremely minimalistic and there are only a few controls used to interact with the engine:
