@@ -84,8 +84,9 @@ jobs:
         $package = Join-Path $env:GITHUB_WORKSPACE "package"
         $bin = Join-Path $package "bin"
         $assets = Join-Path $package "assets"
+        $es = Join-Path $package "es"
         $delta = Join-Path $package "delta"
-        New-Item -ItemType Directory -Force -Path $bin, $assets, $delta | Out-Null
+        New-Item -ItemType Directory -Force -Path $bin, $assets, $es, $delta | Out-Null
 
         $executable = Join-Path $env:GITHUB_WORKSPACE "build\Release\engine-sim-app.exe"
         if (-not (Test-Path $executable)) {
@@ -93,9 +94,16 @@ jobs:
         }
         Copy-Item $executable $bin
         Copy-Item (Join-Path $env:GITHUB_WORKSPACE "assets\*") $assets -Recurse
+        Copy-Item (Join-Path $env:GITHUB_WORKSPACE "es\*") $es -Recurse
         Copy-Item (Join-Path $env:GITHUB_WORKSPACE "dependencies\submodules\delta-studio\engines\basic\*") $delta -Recurse
         Copy-Item "$env:VCPKG_INSTALLATION_ROOT\installed\x64-windows\bin\*.dll" $bin
         Set-Content -Path (Join-Path $bin "delta.conf") -Value @("../delta", "../assets")
+
+        foreach ($script in @("engine_sim.mr", "objects/objects.mr")) {
+          if (-not (Test-Path (Join-Path $es $script))) {
+            throw "Required engine script not found in package: $script"
+          }
+        }
 
         Compress-Archive -Path (Join-Path $package "*") -DestinationPath (Join-Path $env:GITHUB_WORKSPACE "engine-sim-build.zip") -Force
 
