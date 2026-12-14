@@ -1,5 +1,18 @@
 add_subdirectory(delta-studio)
 
+get_target_property(_delta_core_link_libraries delta-core INTERFACE_LINK_LIBRARIES)
+set(_delta_core_configured_link_libraries)
+foreach(_library IN LISTS _delta_core_link_libraries)
+    if (_library MATCHES "d3dx(9|10|11)d\\.lib$")
+        list(APPEND _delta_core_configured_link_libraries "$<$<CONFIG:Debug>:${_library}>")
+    else()
+        list(APPEND _delta_core_configured_link_libraries "${_library}")
+    endif()
+endforeach()
+set_property(
+    TARGET delta-core
+    PROPERTY INTERFACE_LINK_LIBRARIES "${_delta_core_configured_link_libraries}")
+
 set_property(TARGET delta-basic PROPERTY FOLDER "delta")
 set_property(TARGET delta-basic-demo PROPERTY FOLDER "delta")
 set_property(TARGET delta-core PROPERTY FOLDER "delta")
