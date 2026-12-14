@@ -69,7 +69,7 @@ jobs:
       # See https://cmake.org/cmake/help/latest/variable/CMAKE_BUILD_TYPE.html?highlight=cmake_build_type
       run: |
         $env:SDL2DIR = "$env:VCPKG_INSTALLATION_ROOT\installed\x64-windows"
-        cmake -B ${{github.workspace}}/build -DCMAKE_BUILD_TYPE=${{env.BUILD_TYPE}} "-DCMAKE_POLICY_VERSION_MINIMUM=3.5"
+        cmake -B ${{github.workspace}}/build -DCMAKE_BUILD_TYPE=${{env.BUILD_TYPE}} "-DCMAKE_POLICY_VERSION_MINIMUM=3.5" "-DCMAKE_EXE_LINKER_FLAGS_RELEASE=/MAP"
       env:
         BOOST_ROOT: ${{env.BOOST_PATH}}boost/boost
 
@@ -104,3 +104,9 @@ jobs:
       with:
         name: engine-sim-build-${{ github.sha }}
         path: engine-sim-build.zip
+
+    - name: Upload linker map
+      uses: actions/upload-artifact@v4
+      with:
+        name: engine-sim-linker-map-${{ github.sha }}
+        path: build/Release/engine-sim-app.map
