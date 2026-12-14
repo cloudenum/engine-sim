@@ -57,8 +57,8 @@ EngineSimApplication::EngineSimApplication() {
 
     m_torque = 0;
     m_dynoSpeed = 0;
-    m_dynoAutoSweep = false;
-    m_dynoSweepTimer = 0;
+    m_throttleAutoSweep = false;
+    m_throttleSweepTimer = 0;
 
     m_simulator = nullptr;
     m_engineView = nullptr;
@@ -801,9 +801,6 @@ void EngineSimApplication::processEngineInput() {
         m_infoCluster->setLogMessage("Speed control set to " + std::to_string(m_targetSpeedSetting));
     }
 
-    m_speedSetting = m_targetSpeedSetting * 0.5 + 0.5 * m_speedSetting;
-
-    m_iceEngine->setSpeedControl(m_speedSetting);
     if (m_engine.ProcessKeyDown(ysKey::Code::M)) {
         const int currentLayer = getViewParameters().Layer0;
         if (currentLayer + 1 < m_iceEngine->getMaxDepth()) {
@@ -832,8 +829,8 @@ void EngineSimApplication::processEngineInput() {
     if (m_engine.ProcessKeyDown(ysKey::Code::H)) {
         m_simulator->m_dyno.m_hold = !m_simulator->m_dyno.m_hold;
 
-        if (m_dynoAutoSweep) {
-            m_dynoAutoSweep = false;
+        if (m_throttleAutoSweep) {
+            m_throttleAutoSweep = false;
             m_simulator->m_dyno.m_autoSweep = false;
         }
 
@@ -844,76 +841,52 @@ void EngineSimApplication::processEngineInput() {
     }
 
     if (m_engine.ProcessKeyDown(ysKey::Code::J)) {
-        m_dynoAutoSweep = !m_dynoAutoSweep;
+        m_throttleAutoSweep = !m_throttleAutoSweep;
 
-        if (m_dynoAutoSweep) {
+        if (m_throttleAutoSweep) {
             m_simulator->m_dyno.m_enabled = true;
-            m_simulator->m_dyno.m_hold = true;
+            m_simulator->m_dyno.m_hold = false;
             m_simulator->m_dyno.m_autoSweep = true;
             m_dynoSpeed = m_iceEngine->getDynoMinSpeed();
-            m_dynoSweepTimer = 0;
+            m_throttleSweepTimer = 0;
+            m_targetSpeedSetting = 0;
+            m_speedSetting = 0;
             m_oscCluster->resetDynoChart();
-            m_infoCluster->setLogMessage("DYNO. AUTO-SWEEP STARTED");
+            m_infoCluster->setLogMessage("THROTTLE AUTO-SWEEP STARTED");
         }
         else {
+            m_simulator->m_dyno.m_enabled = false;
             m_simulator->m_dyno.m_hold = false;
             m_simulator->m_dyno.m_autoSweep = false;
-            m_infoCluster->setLogMessage("DYNO. AUTO-SWEEP STOPPED");
+            m_targetSpeedSetting = 0;
+            m_infoCluster->setLogMessage("THROTTLE AUTO-SWEEP STOPPED");
         }
     }
 
-    if (m_dynoAutoSweep) {
+    if (m_throttleAutoSweep) {
         if (!m_simulator->m_dyno.m_enabled) {
-            m_dynoAutoSweep = false;
+            m_throttleAutoSweep = false;
             m_simulator->m_dyno.m_autoSweep = false;
-            m_infoCluster->setLogMessage("DYNO. AUTO-SWEEP STOPPED");
+            m_targetSpeedSetting = 0;
+            m_infoCluster->setLogMessage("THROTTLE AUTO-SWEEP STOPPED");
         }
         else {
-            const double maxSweepSpeed = std::fmin(
-                m_iceEngine->getDynoMaxSpeed(),
-                m_iceEngine->getRedline());
-            m_dynoSpeed = clamp(
-                m_dynoSpeed,
-                m_iceEngine->getDynoMinSpeed(),
-                maxSweepSpeed);
-
-            const double actualRpm = (m_iceEngine != nullptr)
-                ? m_iceEngine->getRpm()
-                : 0.0;
-            const double targetRpm = units::toRpm(m_dynoSpeed);
-            const double rpmTolerance = std::fmax(25.0, targetRpm * 0.01);
-
-            if (std::abs(actualRpm - targetRpm) <= rpmTolerance) {
-                m_dynoSweepTimer += dt;
-
-                constexpr double SweepHoldTime = 1.0;
-                if (m_dynoSweepTimer >= SweepHoldTime) {
-                    if (m_dynoSpeed >= maxSweepSpeed) {
-                        m_dynoAutoSweep = false;
-                        m_simulator->m_dyno.m_enabled = false;
-                        m_simulator->m_dyno.m_hold = false;
-                        m_simulator->m_dyno.m_autoSweep = false;
-                        m_dynoSpeed = 0;
-                        m_infoCluster->setLogMessage("DYNO. AUTO-SWEEP COMPLETE");
-                    }
-                    else {
-                        m_dynoSpeed = std::fmin(
-                            m_dynoSpeed + m_iceEngine->getDynoHoldStep(),
-                            maxSweepSpeed);
-                        m_dynoSweepTimer = 0;
-                        m_infoCluster->setLogMessage(
-                            "[J] - Sweeping dyno at " +
-                            std::to_string(units::toRpm(m_dynoSpeed)) +
-                            " RPM");
-                    }
-                }
+            constexpr double ThrottleSweepDuration = 10.0;
+            m_throttleSweepTimer += dt;
+            if (m_throttleSweepTimer >= ThrottleSweepDuration) {
+                m_throttleAutoSweep = false;
+                m_simulator->m_dyno.m_enabled = false;
+                m_simulator->m_dyno.m_autoSweep = false;
+                m_targetSpeedSetting = 1.0;
+                m_infoCluster->setLogMessage("THROTTLE AUTO-SWEEP COMPLETE");
             }
             else {
-                m_dynoSweepTimer = 0;
+                m_targetSpeedSetting = m_throttleSweepTimer / ThrottleSweepDuration;
             }
         }
     }
-    else if (m_simulator->m_dyno.m_enabled) {
+
+    if (m_simulator->m_dyno.m_enabled) {
         if (!m_simulator->m_dyno.m_hold) {
             if (m_simulator->getFilteredDynoTorque() > units::torque(1.0, units::ft_lb)) {
                 m_dynoSpeed += units::rpm(500) * dt;
@@ -933,6 +906,9 @@ void EngineSimApplication::processEngineInput() {
             m_dynoSpeed = units::rpm(0);
         }
     }
+
+    m_speedSetting = m_targetSpeedSetting * 0.5 + 0.5 * m_speedSetting;
+    m_iceEngine->setSpeedControl(m_speedSetting);
 
     m_dynoSpeed = clamp(m_dynoSpeed, m_iceEngine->getDynoMinSpeed(), m_iceEngine->getDynoMaxSpeed());
     m_simulator->m_dyno.m_rotationSpeed = m_dynoSpeed;

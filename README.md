@@ -28,7 +28,7 @@ The UI is extremely minimalistic and there are only a few controls used to inter
 | S | Hold for starter |
 | D | Enable dyno |
 | H | Enable RPM hold (see below for instructions) |
-| J | Start/stop dyno auto-sweep |
+| J | Start/stop throttle auto-sweep |
 | P | Save the dyno chart to `dyno-chart.csv` |
 | G + Scroll | Change hold speed |
 | F | Enter fullscreen mode |
@@ -54,8 +54,8 @@ The UI is extremely minimalistic and there are only a few controls used to inter
 ### Using the RPM hold
 The RPM hold feature will hold the engine at a specific RPM and also measure the engine's horsepower and torque at that RPM. You can enable RPM hold by pressing the `H` key. **You must then enable the dynomometer** (press the `D` key) in order for the RPM hold to take effect. To change the hold speed, hold the `G` key and scroll with the mouse wheel. The RPM hold will be shown on the `DYNO. SPEED` gauge in the lower left of the screen.
 
-### Using the dyno auto-sweep
-Press `J` to start an automatic dyno sweep. The sweep starts at the engine's configured dyno minimum speed and advances in configured hold-step increments, holding each speed for a short settling period. It stops at the configured dyno maximum or the engine redline. Press `J` again to stop the sweep early.
+### Using the throttle auto-sweep
+Press `J` to enable the dyno and automatically sweep throttle from closed to full over 10 seconds while recording the dyno chart. The dyno runs in its normal free-run mode during the sweep. The run stops at full throttle or if the dyno reaches redline. Press `J` again to stop the sweep early.
 
 ## Why is the code so sloppy?
 

@@ -256,7 +256,7 @@ void LoadSimulationCluster::drawSystemStatus(const Bounds &bounds) {
         20.0,
         Bounds::lm);
     drawText(
-        "Sweep",
+        "Throttle sweep",
         grid.get(left, 0, 4).inset(10.0f),
         20.0,
         Bounds::lm);
