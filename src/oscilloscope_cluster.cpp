@@ -368,6 +368,11 @@ void OscilloscopeCluster::setSimulator(Simulator *simulator) {
     m_simulator = simulator;
 }
 
+void OscilloscopeCluster::resetDynoChart() {
+    m_torqueScope->reset();
+    m_powerScope->reset();
+}
+
 bool OscilloscopeCluster::saveDynoChart(const std::string &filename) const {
     const int pointCount = m_torqueScope->getDataPointCount();
     if (pointCount == 0 || pointCount != m_powerScope->getDataPointCount()) {

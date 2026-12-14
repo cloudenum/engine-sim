@@ -30,7 +30,7 @@ class LoadSimulationCluster : public UiElement {
         void updateHpAndTorque(float dt);
         bool isIgnitionOn() const;
 
-        float m_systemStatusLights[4];
+        float m_systemStatusLights[5];
         LabeledGauge *m_dynoSpeedGauge;
         LabeledGauge *m_torqueGauge;
         LabeledGauge *m_hpGauge;

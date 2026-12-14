@@ -137,6 +137,8 @@ class EngineSimApplication {
         Simulator *m_simulator;
         double m_dynoSpeed;
         double m_torque;
+        bool m_dynoAutoSweep;
+        double m_dynoSweepTimer;
 
         UiManager m_uiManager;
         EngineView *m_engineView;

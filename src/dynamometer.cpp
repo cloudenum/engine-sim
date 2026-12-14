@@ -12,6 +12,7 @@ Dynamometer::Dynamometer() : atg_scs::Constraint(1, 1) {
 
     m_enabled = false;
     m_hold = false;
+    m_autoSweep = false;
 }
 
 Dynamometer::~Dynamometer() {

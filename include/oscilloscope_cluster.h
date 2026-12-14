@@ -23,6 +23,7 @@ class OscilloscopeCluster : public UiElement {
 
         void sample();
         void setSimulator(Simulator *simulator);
+        void resetDynoChart();
         bool saveDynoChart(const std::string &filename) const;
 
         Oscilloscope *getTotalExhaustFlowOscilloscope() const { return m_totalExhaustFlowScope; }
